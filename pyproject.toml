@@ -1,0 +1,18 @@
+[project]
+name = "volunteer-point-bank"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Donald Miller", email = "donaldrmiller93@protonmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+[tool.pytest.ini_options]
+# Lets tests do "import core" even though core.py sits in the project root.
+pythonpath = ["."]
