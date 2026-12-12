@@ -18,7 +18,6 @@ def test_init_db_creates_tables(db):
     conn = core.connect()
     #2 run sqlite_master query and get every row back
     rows = conn.execute("""SELECT name FROM sqlite_master WHERE type = 'table'""").fetchall() 
-
     #3 close connection
     conn.close()
     # 4 turn the rows into plain list of table names
@@ -37,3 +36,24 @@ def test_db_fixture_uses_temp_files(db):
     real database if a typo in this file occurs'''
     fetched_path =  core.get_db_path()
     assert fetched_path.endswith("test.db")
+
+def test_init_db_twice(db):
+    '''this proves that init_db() does not crash the core when called
+    multiple times and that the data survices multiple calls of init_db()'''
+    # 1. Open a connection, insert one volunteer, commit, close
+    conn = core.connect()
+    conn.execute('''
+        INSERT INTO volunteers (first_name, last_name, join_date) VALUES (?, ?, ?)''', 
+        ("Joe", "Blow", "2026-01-01"), 
+    )
+    conn.commit()
+    conn.close()
+    # 2. Call init_db() again (fixture already called it once at the start of the test)
+    core.init_db()
+    # 3. Open a connection, count the rows in the volunteers table, close
+    conn = core.connect()
+    row = conn.execute("""SELECT COUNT(*) FROM volunteers""").fetchone() 
+    count = row[0]
+    conn.close()
+    # 4. Assert the count is 1
+    assert count == 1 
