@@ -86,3 +86,8 @@ def test_active_needs_shirt_date(db):
         )
     # 3. Close connection. 
     conn.close() 
+
+def test_get_volunteer_missing_returns_none(db):
+    '''proves get_volunteer returns None if the volunteer_id doesn't exist'''
+    result = core.get_volunteer(1) 
+    assert result is None 

@@ -72,6 +72,42 @@ CREATE TABLE IF NOT EXISTS redemptions (
     FOREIGN KEY (volunteer_id) REFERENCES volunteers (volunteer_id)
 );
 """
+@dataclass
+class Volunteer:
+    '''a specific individual who will be completing activation steps,
+    volunteering hours, earning points, and redeeming points for items'''
+    volunteer_id: int
+    first_name: str
+    last_name: str
+    phone: str | None
+    email: str | None 
+    join_date: str 
+    status: str
+    invited_date: str | None
+    video_submitted_date: str | None
+    video_approved_date: str | None
+    shirt_received_date: str | None 
+
+def get_volunteer(volunteer_id) -> Volunteer | None:
+    '''a lookup function that goes to the volunteers table with a volunteer_id
+    and returns a Volunteer Object if the id exists or None if id doesn't exist'''
+    # 1. Make a connection
+    conn = connect()
+    # 2. lookup the row based on the volunteer_id using sql in a try block
+    try:
+        row = conn.execute('''SELECT volunteer_id, first_name, last_name, phone, email, join_date, status,
+       invited_date, video_submitted_date, video_approved_date, shirt_received_date 
+       FROM volunteers 
+       WHERE volunteer_id = ?''', (volunteer_id,)).fetchone()
+    # 3. close connection
+    finally:
+        conn.close()
+    # 4. return Volunteer(*row) if sucessful, None if not. 
+    if row is None:
+        return None
+    else:
+        return Volunteer(*row)
+
 
 def init_db():
     '''Function responsible for building the three tables, volunteers,
@@ -84,4 +120,4 @@ def init_db():
         conn.commit()
     finally:
         conn.close()
-        
+
