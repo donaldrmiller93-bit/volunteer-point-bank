@@ -3,6 +3,7 @@
   safely be called mulitple times'''
 import core
 import pytest
+from sqlite3 import IntegrityError
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
@@ -61,8 +62,7 @@ def test_init_db_twice(db):
     assert count == 1 
 
 def test_foreign_keys_on(db):
-    '''Proves that core.connect() turns on foreign keys. This lets the 
-    hours_log and redemptions tables point to an actual volunteers table.'''
+    '''Proves that foreign_keys are on.'''
     # 1. Open a connection with core's connect() fnct
     conn = core.connect()
     # 2. Run PRAGMA foreign_keys and fetch the one row
@@ -71,3 +71,16 @@ def test_foreign_keys_on(db):
     conn.close()
     # 4. assert if foreign_keys are on (1)
     assert foreign_key_status[0] == 1 
+
+def test_active_needs_shirt_date(db):
+    '''Proves the database adheres to the logic of the 'Volunteer Pipeline' 
+    i.e. a volunteer cannot be active without a received_shirt_date'''
+    # 1. Open connection.
+    conn = core.connect()
+    # 2. with pytest.raises block volunteer that is active without any dates 
+    with pytest.raises(IntegrityError):
+        conn.execute('''INSERT INTO volunteers (first_name, last_name, join_date,
+        status) VALUES (?, ?, ?, ?)''', ("Jane", "Blow", "2026-01-01", "active"),
+        )
+    # 3. Close connection. 
+    conn.close() 
