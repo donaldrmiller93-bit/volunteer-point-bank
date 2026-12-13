@@ -1,4 +1,6 @@
-#Test Code to prove that core.py is able to be imported
+'''Test that proves core can be imported, init_db creates the tables needed,
+ pytest fixtures don't point the tests to the real database, and init_db can
+  safely be called mulitple times'''
 import core
 import pytest
 
@@ -39,7 +41,7 @@ def test_db_fixture_uses_temp_files(db):
 
 def test_init_db_twice(db):
     '''this proves that init_db() does not crash the core when called
-    multiple times and that the data survices multiple calls of init_db()'''
+    multiple times and that the data survives multiple calls of init_db()'''
     # 1. Open a connection, insert one volunteer, commit, close
     conn = core.connect()
     conn.execute('''
@@ -57,3 +59,15 @@ def test_init_db_twice(db):
     conn.close()
     # 4. Assert the count is 1
     assert count == 1 
+
+def test_foreign_keys_on(db):
+    '''Proves that core.connect() turns on foreign keys. This lets the 
+    hours_log and redemptions tables point to an actual volunteers table.'''
+    # 1. Open a connection with core's connect() fnct
+    conn = core.connect()
+    # 2. Run PRAGMA foreign_keys and fetch the one row
+    foreign_key_status = conn.execute('PRAGMA foreign_keys').fetchone()
+    # 3. Close connection
+    conn.close()
+    # 4. assert if foreign_keys are on (1)
+    assert foreign_key_status[0] == 1 
