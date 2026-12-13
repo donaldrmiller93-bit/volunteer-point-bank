@@ -1,6 +1,8 @@
 '''Test that proves core can be imported, init_db creates the tables needed,
- pytest fixtures don't point the tests to the real database, and init_db can
-  safely be called mulitple times'''
+ pytest fixtures don't point the tests to the real database, init_db can
+  safely be called mulitple times, foreigh_keys are turned on with every
+  connection, and the database rejects a volunteer who is active without
+  a shirt_received_date.'''
 import core
 import pytest
 from sqlite3 import IntegrityError
