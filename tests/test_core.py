@@ -1,6 +1,6 @@
 """Test that proves core can be imported, init_db creates the tables needed,
  pytest fixtures don't point the tests to the real database, init_db can
-  safely be called mulitple times, foreigh_keys are turned on with every
+  safely be called multiple times, foreigh_keys are turned on with every
   connection, the database rejects a volunteer who is active without
   a shirt_received_date, get_volunteer returns non if volunteer_id doesn't 
   exist, add_volunteer saves to database correctly, and the data validation
