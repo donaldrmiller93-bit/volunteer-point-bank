@@ -1,8 +1,8 @@
 """Test that proves core can be imported, init_db creates the tables needed,
  pytest fixtures don't point the tests to the real database, init_db can
-  safely be called multiple times, foreigh_keys are turned on with every
+  safely be called multiple times, foreign_keys are turned on with every
   connection, the database rejects a volunteer who is active without
-  a shirt_received_date, get_volunteer returns non if volunteer_id doesn't 
+  a shirt_received_date, get_volunteer returns none if volunteer_id doesn't 
   exist, add_volunteer saves to database correctly, and the data validation
   in core.py is working (no blank name, dates are ISO format)"""
 import core
@@ -130,3 +130,11 @@ def test_add_volunteer_compact_date_format_raises(db):
     """Proves that a ValueError is raised if join_date is compact format YYYYMMDD"""
     with pytest.raises(ValueError):
         core.add_volunteer("Joe", "Blow", "1234567890", "joe.blow@email.com", join_date="20260101")
+
+def test_complete_step_invited(db):
+    """Proves that complete_step can add the date a volunteer was invited
+    to the volunteer table"""
+    new_id = core.add_volunteer("Joe", "Blow")
+    complete_step(new_id, "invited", "2026-12-15")
+    assert core.get_volunteer(new_id).invited_date == "2026-12-15"
+    
