@@ -135,6 +135,6 @@ def test_complete_step_invited(db):
     """Proves that complete_step can add the date a volunteer was invited
     to the volunteer table"""
     new_id = core.add_volunteer("Joe", "Blow")
-    complete_step(new_id, "invited", "2026-12-15")
+    core.complete_step(new_id, "invited", "2026-12-15")
     assert core.get_volunteer(new_id).invited_date == "2026-12-15"
     
