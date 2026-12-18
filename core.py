@@ -8,6 +8,13 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date
 
+STEP_COLUMNS = {
+    "invited": "invited_date",
+    "video_submitted": "video_submitted_date",
+    "video_approved": "video_approved_date",
+    "shirt_received": "shirt_received_date",
+}
+
 def get_db_path() -> str:
     """decides which database file to use: the test file if VPB_DB is set,
       otherwise the real one.
